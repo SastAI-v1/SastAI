@@ -1,55 +1,19 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>SastAI</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body {
-            background: #101018;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 40px 15px;
-        }
-
-        h1 {
-            font-size: 48px;
-        }
-
-        textarea {
-            width: 85%;
-            max-width: 600px;
-            height: 180px;
-            padding: 15px;
-            border-radius: 12px;
-            font-size: 16px;
-        }
-
-        button {
-            background: #7655ff;
-            color: white;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-
-    <h1>SastAI</h1>
-    <p>Less text. Same intent.</p>
-
-    <textarea placeholder="Enter your message..."></textarea>
-
-    <br><br>
-
-    <button onclick="alert('AI coming soon!')">
-        Shorten Message
-    </button>
-
-    <p>SastAI v0.1 — Development Build</p>
-
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SastAI</title><style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1b1b29;--text:#f5f4ff;--muted:#b6b2cb;--border:#38354d;--accent:#a58aff}body.light{color-scheme:light;--bg:#f5f4fa;--panel:white;--text:#211b35;--muted:#635b76;--border:#ddd8e8;--accent:#6945d4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header svg{width:52px;height:52px;color:var(--accent)}h1{margin:0;font-size:30px}p{line-height:1.55}.muted,small{color:var(--muted)}header button{margin-left:auto}button,select,input,textarea{font:inherit;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--panel);color:var(--text)}button{cursor:pointer}button.primary{background:#7351dd;color:white;border:0;font-weight:700}button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}nav,.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}textarea{width:100%;min-height:210px;resize:vertical;background:var(--bg)}label{display:block;margin-bottom:8px;font-weight:600}h2{margin-top:0}#output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:210px;background:var(--bg);border:1px solid var(--border);padding:14px;border-radius:10px}.chatlog{min-height:180px;max-height:350px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.message{border-bottom:1px solid var(--border);padding:12px 0}footer{text-align:center;margin:30px 0;font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:16px}}
+</style></head><body><main><header><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-label="SastAI logo"><rect x="3" y="3" width="58" height="58" rx="12"/><path d="M17 15H47 M17 49H47 M17 15L47 49 M47 15L17 49 M11 32H53 M11 32L16 27 M11 32L16 37 M53 32L48 27 M53 32L48 37"/></svg><div><h1>SastAI</h1><small>Less text. Same intent.</small></div><button id="theme">Light mode</button></header><nav aria-label="Tools"><button id="shortTab" aria-selected="true">Smart Shortening</button><button id="chatTab" aria-selected="false">SastChat</button></nav>
+<section id="shortView"><h2>Make every word count.</h2><p class="muted">Local prototype · Rule-based shortening, not an AI model. Review every result before sharing.</p><div class="grid"><div class="panel"><label for="source">Original message</label><textarea id="source" placeholder="Enter your message here..."></textarea><p id="counts" class="muted">0 words · 0 characters</p><div class="controls"><div><label for="level">Compression</label><select id="level"><option value="light">Light</option><option value="balanced" selected>Balanced</option><option value="short">Short</option><option value="custom">Custom limit</option></select></div><div id="limitBox" hidden><label for="limit">Maximum words</label><input id="limit" type="number" min="1" max="10000" value="20" style="width:110px"></div><div><label for="target">Format for</label><select id="target"><option>Plain text</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Grok</option><option>JSON</option></select></div></div><button class="primary" id="shorten">Shorten message</button> <button id="clear">Clear</button></div><div class="panel"><label>Review your result</label><div id="output" role="status">Your shortened message will appear here.</div><p id="stats" class="muted" aria-live="polite"></p><p id="warning" class="muted"></p><button id="copy" disabled>Copy message</button><p id="copyStatus" aria-live="polite"></p></div></div></section>
+<section id="chatView" hidden><div class="panel"><h2>SastChat</h2><p class="muted">Demo mode: scripted responses only. No AI connection or message uploads.</p><div id="chatLog" class="chatlog" aria-live="polite"></div><label for="chatInput">Message</label><textarea id="chatInput" style="min-height:90px" placeholder="Try: What is SastAI?"></textarea><div class="controls"><button class="primary" id="send">Send</button><button id="resetChat">Clear chat</button></div></div></section><footer>SastAI v0.2 · Development build · Messages stay in this browser session.</footer></main><script>
+const $=id=>document.getElementById(id);const words=s=>s.trim()?s.trim().split(/\s+/):[];let result='';
+function count(){const s=$('source').value;$('counts').textContent=words(s).length+' words · '+s.length+' characters';} $('source').addEventListener('input',count);
+$('level').onchange=()=>{$('limitBox').hidden=$('level').value!=='custom';};
+$('theme').onclick=()=>{const light=document.body.classList.toggle('light');$('theme').textContent=light?'Dark mode':'Light mode';};
+function tab(chat){$('shortView').hidden=chat;$('chatView').hidden=!chat;$('shortTab').setAttribute('aria-selected',String(!chat));$('chatTab').setAttribute('aria-selected',String(chat));}$('shortTab').onclick=()=>tab(false);$('chatTab').onclick=()=>tab(true);
+function reset(){result='';$('output').textContent='Your shortened message will appear here.';$('stats').textContent='';$('warning').textContent='';$('copyStatus').textContent='';$('copy').disabled=true;}
+$('clear').onclick=()=>{$('source').value='';count();reset();};
+$('shorten').onclick=()=>{const original=$('source').value.trim();if(!original){reset();return;}const mode=$('level').value;let s=original.replace(/\b(in order to)\b/gi,'to').replace(/\b(due to the fact that)\b/gi,'because').replace(/\b(at this point in time)\b/gi,'now').replace(/\b(a large number of)\b/gi,'many').replace(/\b(for the purpose of)\b/gi,'for');if(mode!=='light'){s=s.replace(/^\s*(hey there[!,]?|hello[!,]?|hi there[!,]?)\s*/i,'').replace(/\b(I would like to ask you to|I was wondering if you could)\b/gi,'Please').replace(/\b(it is important to note that)\b/gi,'').replace(/\b(basically|essentially|actually)\b\s*/gi,'');}if(mode==='short'||mode==='custom'){s=s.replace(/\b(very|really|quite)\b\s*/gi,'');}s=s.replace(/[ \t]+/g,' ').trim();const before=words(original).length;let clipped=false;if(mode==='custom'){const n=Number($('limit').value);if(!Number.isInteger(n)||n<1||n>10000){$('warning').textContent='Enter a whole number from 1 to 10,000.';return;}if(words(s).length>n){s=words(s).slice(0,n).join(' ');clipped=true;}}const after=words(s).length;const target=$('target').value;result=target==='JSON'?JSON.stringify({message:s},null,2):target==='Plain text'?s:'Message for '+target+':\n'+s;$('output').textContent=result;$('stats').textContent=before+' → '+after+' message words · '+Math.round((1-after/before)*100)+'% shorter (excluding format labels)';$('warning').textContent=clipped?'Word limit reached: text was cut off and important details may be missing.': 'Check the result for lost meaning. This prototype only removes or replaces simple phrases.';$('copy').disabled=false;$('copyStatus').textContent='';};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result);$('copyStatus').textContent='Copied!';}catch{$('copyStatus').textContent='Clipboard unavailable. Select and copy the result manually.';}};
+function addMessage(who,msg){const div=document.createElement('div');div.className='message';const name=document.createElement('strong');name.textContent=who;const body=document.createElement('div');body.textContent=msg;div.append(name,body);$('chatLog').append(div);$('chatLog').scrollTop=$('chatLog').scrollHeight;}
+function greeting(){addMessage('SastAI','Hello! I am the SastChat demo. Ask me about SastAI or message shortening.');}greeting();
+$('send').onclick=()=>{const s=$('chatInput').value.trim();if(!s)return;addMessage('You',s);$('chatInput').value='';let reply='I am a scripted demo, so I cannot answer arbitrary questions yet. Try asking about SastAI or shortening.';if(/sastai/i.test(s))reply='SastAI stands for Speedy and Short Texting Artificial Intelligence. Its goal is to help you communicate more efficiently.';else if(/shorten|compress|word/i.test(s))reply='Open Smart Shortening, enter a message, select a compression mode, and review the result.';else if(/^(hi|hello|hey)[!. ]*$/i.test(s))reply='Hello! Welcome to SastChat.';addMessage('SastAI',reply);};$('resetChat').onclick=()=>{$('chatLog').replaceChildren();greeting();};
+</script></body></html>
